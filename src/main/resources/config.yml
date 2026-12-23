@@ -1,0 +1,20 @@
+# typ: Name ueber dem NPC und Befehl, den der Spieler ausfuehrt (ohne /)
+npcs:
+  ah: { name: "&d&lAuktionshaus", befehl: "shopplugin:ah" }
+  order: { name: "&d&lOrders", befehl: "shopplugin:order" }
+  rtp: { name: "&d&lRTP", befehl: "ryzespawn:rtp" }
+  rtpnether: { name: "&c&lRTP Nether", befehl: "ryzespawn:rtp nether" }
+  rtpq: { name: "&5&lRTP Queue", befehl: "ryzespawn:rtpq" }
+  media:
+    name: "&5&lMedia Rank"
+    text:
+      - "&5&m                              "
+      - "&d&lSo bekommst du den Media Rank"
+      - "&7Eine Bedingung pro Plattform reicht:"
+      - " "
+      - "&dTikTok: &f1000 Views auf ein Video &7oder &f5 Zuschauer im Live (Schnitt)"
+      - "&5Twitch: &f5 Zuschauer im Schnitt"
+      - "&cYouTube: &f1000 Views auf ein Video &7oder &f5 Zuschauer im Live (Schnitt)"
+      - " "
+      - "&7Bewerben: &ddiscord.gg/aPQtMHxr"
+      - "&5&m                              "

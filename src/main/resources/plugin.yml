@@ -1,0 +1,8 @@
+name: RyzeNPC
+version: '1.0'
+main: de.ryze.RyzeNPC
+api-version: '1.21'
+commands:
+  rnpc: { description: NPCs verwalten, usage: "/rnpc create <typ> | /rnpc remove", permission: ryze.npc.admin }
+permissions:
+  ryze.npc.admin: { default: op }
