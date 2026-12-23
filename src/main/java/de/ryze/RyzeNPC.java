@@ -1,6 +1,7 @@
 package de.ryze;
 
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.*;
@@ -12,6 +13,9 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class RyzeNPC extends JavaPlugin implements Listener {
     private NamespacedKey key;
 
@@ -20,6 +24,25 @@ public class RyzeNPC extends JavaPlugin implements Listener {
         saveDefaultConfig();
         key = new NamespacedKey(this, "typ");
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getScheduler().runTaskTimer(this, this::look, 20, 2);
+    }
+
+    /** NPCs schauen den naechsten Spieler in 8 Bloecken an. */
+    private void look() {
+        Set<Entity> done = new HashSet<>();
+        for (Player p : getServer().getOnlinePlayers())
+            for (Entity e : p.getNearbyEntities(8, 5, 8)) {
+                if (!(e instanceof Villager v) || type(v) == null || !done.add(v)) continue;
+                Player nearest = p;
+                for (Player other : v.getWorld().getPlayers())
+                    if (other.getGameMode() != GameMode.SPECTATOR && other.getLocation()
+                            .distanceSquared(v.getLocation()) < nearest.getLocation().distanceSquared(v.getLocation()))
+                        nearest = other;
+                if (nearest.getGameMode() == GameMode.SPECTATOR) continue;
+                Location dir = v.getEyeLocation();
+                dir.setDirection(nearest.getEyeLocation().toVector().subtract(dir.toVector()));
+                v.setRotation(dir.getYaw(), dir.getPitch());
+            }
     }
 
     private String type(Entity e) {
