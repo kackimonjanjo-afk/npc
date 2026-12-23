@@ -1,5 +1,6 @@
 package de.ryze;
 
+import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -14,7 +15,9 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class RyzeNPC extends JavaPlugin implements Listener {
     private NamespacedKey key;
@@ -32,7 +35,7 @@ public class RyzeNPC extends JavaPlugin implements Listener {
         Set<Entity> done = new HashSet<>();
         for (Player p : getServer().getOnlinePlayers())
             for (Entity e : p.getNearbyEntities(8, 5, 8)) {
-                if (!(e instanceof Villager v) || type(v) == null || !done.add(v)) continue;
+                if (!(e instanceof LivingEntity v) || type(v) == null || !done.add(v)) continue;
                 Player nearest = p;
                 for (Player other : v.getWorld().getPlayers())
                     if (other.getGameMode() != GameMode.SPECTATOR && other.getLocation()
@@ -45,6 +48,14 @@ public class RyzeNPC extends JavaPlugin implements Listener {
             }
     }
 
+    /** Gibt dem NPC den Skin eines zufaelligen Spielers aus der Liste "skins". */
+    private void randomSkin(Mannequin npc) {
+        List<String> skins = getConfig().getStringList("skins");
+        if (skins.isEmpty()) return;
+        String name = skins.get(ThreadLocalRandom.current().nextInt(skins.size()));
+        npc.setProfile(ResolvableProfile.resolvableProfile().name(name).build());
+    }
+
     private String type(Entity e) {
         return e.getPersistentDataContainer().get(key, PersistentDataType.STRING);
     }
@@ -55,13 +66,14 @@ public class RyzeNPC extends JavaPlugin implements Listener {
         if (a.length == 2 && a[0].equalsIgnoreCase("create") && getConfig().contains("npcs." + a[1])) {
             Location loc = p.getLocation();
             loc.setPitch(0);
-            Villager v = p.getWorld().spawn(loc, Villager.class, npc -> {
-                npc.setAI(false);
+            Mannequin v = p.getWorld().spawn(loc, Mannequin.class, npc -> {
+                npc.setImmovable(true);
+                npc.setDescription(null); // sonst steht "NPC" unter dem Namen
+                randomSkin(npc);
                 npc.setInvulnerable(true);
                 npc.setSilent(true);
                 npc.setCollidable(false);
                 npc.setPersistent(true);
-                npc.setRemoveWhenFarAway(false);
                 npc.setCustomName(ChatColor.translateAlternateColorCodes('&',
                         getConfig().getString("npcs." + a[1] + ".name", a[1])));
                 npc.setCustomNameVisible(true);
