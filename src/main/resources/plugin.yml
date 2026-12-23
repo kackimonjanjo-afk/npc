@@ -1,8 +1,7 @@
-name: RyzeNPC
+name: NpcPlugin
 version: '1.0'
-main: de.ryze.RyzeNPC
+main: de.npc.Main
 api-version: '1.21'
+depend: [Citizens]
 commands:
-  rnpc: { description: NPCs verwalten, usage: "/rnpc create <typ> | /rnpc remove", permission: ryze.npc.admin }
-permissions:
-  ryze.npc.admin: { default: op }
+  npc: { description: NPCs verwalten, usage: "/npc add <befehl> | /npc remove <id>" }
